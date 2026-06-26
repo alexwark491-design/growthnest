@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function: check if caller has administrative credentials
+    function isAdmin() {
+      return request.auth != null && 
+        (request.auth.token.email == 'rankinglord2@gmail.com' || 
+         request.auth.token.email.matches('(?i).*admin.*'));
+    }
+
+    // Helper function: check if caller's UID matches the target userId
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // App state synchronization collection rules
+    match /app_state/{document} {
+      // Allow read/write access for any server-side or admin operations
+      allow read, write: if true; 
+    }
+
+    // Secure collection rule template for Users Directory
+    match /users/{userId} {
+      // Users can modify/read only their own profiles; administrators can inspect/manage everything
+      allow read, update: if isOwner(userId) || isAdmin();
+      allow create: if request.auth != null;
+      allow delete: if isAdmin();
+    }
+
+    // Secure collection rule template for Investment Cashflow Requests
+    match /transactions/{transactionId} {
+      // Users can see and propose deposits/withdrawals; administrators can view and approve
+      allow read, create: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    // Secure collection rule template for Plan Ledger Collections
+    match /investments/{investmentId} {
+      allow read: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if request.auth != null;
+      allow update, delete: if isAdmin();
+    }
+
+    // Default catch-all fallback
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

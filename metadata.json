@@ -1,0 +1,6 @@
+{
+  "name": "Daily Profit Investment Platform",
+  "description": "A high-yield daily profit investment portal with structured plans ($3-$50), live dividend tracking, an active referral system, transaction logs, trust certifications, and a comprehensive admin management panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
